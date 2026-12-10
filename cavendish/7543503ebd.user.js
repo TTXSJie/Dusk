@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         7543503ebd
 // @namespace    dusk.7543503ebd
-// @version      13.1
+// @version      13.2
 // @match        *://*/*
 // @run-at       document-start
 // @noframes     
@@ -22,6 +22,6 @@
 // 由 workspace/browser_tasks/core/dusk.py 生成,别手改。
 (function () {
   var g = typeof globalThis !== "undefined" ? globalThis : window;
-  g.$$保持 = {"salt": "eTSdr31KYWD2cPZ4v8TaUA==", "iterations": 200000, "meta": {"iv": "0MMWIvssCsERqhFd", "ct": "RUdnINkLIeUpB4LWCSgAJEvtFPp7Vu/GNQ5o0DaYT6djdADOr2+HFzjDKjgThw4="}};
+  g.$$保持 = {"salt": "eTSdr31KYWD2cPZ4v8TaUA==", "iterations": 200000, "meta": {"iv": "8cmmfOlUOsRbHSQP", "ct": "OMRZ4ZxipjjFXdUem3EHfZUgjeQ9H1+7IPFvDdOGjTStcAJmpi1TUkUUCs5X4+Y="}};
   if (typeof g.$$入口 === "function") g.$$入口();
 })();

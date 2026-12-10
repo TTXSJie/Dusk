@@ -22,6 +22,6 @@
 // 由 workspace/browser_tasks/core/dusk.py 生成,别手改。
 (function () {
   var g = typeof globalThis !== "undefined" ? globalThis : window;
-  g.$$保持 = {"salt": "eTSdr31KYWD2cPZ4v8TaUA==", "iterations": 200000, "meta": {"iv": "/Ge6sxzTrfimbQor", "ct": "vW8CQm1gaIxIPPBu6Pto/UI/cWkmaIunjC+77DQULBNR6+HIO2l+N/w0WxDLkXk="}};
+  g.$$保持 = {"salt": "eTSdr31KYWD2cPZ4v8TaUA==", "iterations": 200000, "meta": {"iv": "P5JMSBacZuts2yvq", "ct": "R0MOU0JtQouhElwkOOwrzUW1rsG0x6zLi3g5VvChH+U6DuvLlYrIYhTXESNEBBY="}};
   if (typeof g.$$入口 === "function") g.$$入口();
 })();

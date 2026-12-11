@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         7543503ebd
 // @namespace    dusk.7543503ebd
-// @version      14.4
+// @version      15.1
 // @match        *://*/*
 // @run-at       document-start
 // @noframes
@@ -23,7 +23,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "Q3XuHVpKfx3FYvcM", "ct": "dXbSliNvKg/YDQX8LmbEBi7QLITWBV8xHho08owuT5bwWDzbkMwReeJplrYbwNo="};
+  var META = {"iv": "BdBxSOWs8EmyA7de", "ct": "MP53AgFMcTLGtIZBulmmqK9E2yQ8CyrLrsbtsLAxzAbd20ts2NrlDGVYzQ3aIag="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";
@@ -126,7 +126,7 @@
     //     什么」(看得见的文字,加上能操作的元素各一行:第几个、是什么、上面写着什么),等本机说下一步,
     //     做完再交一份,直到本机说收掉。下一步是数据:哪一种(click 点 / fill 填 / enter 回车 / select 选 /
     //     scroll 滚 / back 后退 / look 再看一眼)、对刚交的那一份里第几个元素、填什么字。
-    //   - 「先告诉用户、他同意了才动」不在这里把关,在本机(features/web_act.py:程序在 Telegram 里问,
+    //   - 「先告诉用户、他同意了才动」不在这里把关,在本机(features/web_act.py:程序在聊天里问,
     //     他点了同意才把这一步发过来)。这里守的是不管本机发来什么都不做的几样,写死在下面:
     //       那一家不让自动化操作的网站上不操作(NO_OPERATE,名字不写在这里,见下面那段),停在人机验证页时不操作,只交页面;
     //       密码框、验证码、卡号这类输入框不填,里面的值也不读(mayFill);上传文件的按钮不点(mayPress);
@@ -151,7 +151,7 @@
     //   滚动收集时遇到本机要看的条目,脚本像人一样在**同一个标签页**里点它的时间链接进帖子页,等它
     //   加载、停一会儿、把帖子页那一栏的 HTML 记下来,然后 history.back() 退回列表接着往下滚。
     //   - 这是脚本会点的第二样东西,保证写死在 mayVisit() 里,不取决于本机发来什么选择器:只点已收集
-    //     条目里、带着 <time> 的、href 形如 /账号/status/数字 的站内链接(这条帖子自己的时间链接);
+    //     条目里、带着 <time> 的、href 形如 /用户名/status/数字 的站内链接(这条帖子自己的时间链接);
     //     不开新标签页,不拼网址,不点别的链接,互动按钮照旧一律不点。在帖子页上只是等和读:不点、不滚。
     //   - 条数、停留、间隔的上下限写死在 VISIT_CAP 里:一趟最多几条,每条至少停几秒,两次之间至少
     //     隔几十秒。点哪些由本机给的条件定(条目里有某个元素,或它背后的数据里有某个字段),都是数据。
@@ -202,7 +202,7 @@
     (function () {
       "use strict";
 
-      const VERSION = 14;
+      const VERSION = 15;
       const KEY = "bsrun";
       const MAX_AGE_MS = 5 * 60 * 1000;
       const TOKEN = /^[A-Za-z0-9_-]{20,80}$/;
@@ -658,7 +658,7 @@
         skip: 2000,
         poll: 250,
       };
-      // 帖子自己的时间链接:站内相对路径 /账号/status/数字,后面不带别的
+      // 帖子自己的时间链接:站内相对路径 /用户名/status/数字,后面不带别的
       const POST_PATH = /^\/[A-Za-z0-9_]{1,20}\/status\/(\d{1,25})$/;
 
       function visitSpec(v) {

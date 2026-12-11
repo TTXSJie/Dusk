@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         7543503ebd
 // @namespace    dusk.7543503ebd
-// @version      13.3
+// @version      13.1
 // @match        *://*/*
 // @run-at       document-start
 // @noframes
@@ -23,7 +23,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "ICGUcONIuQJma+AV", "ct": "BBUV5YzmC4lGt+99VQUS3UO5TTNMvTOoPZ4g97NZHBVCRYbLx4tzatiBLk92dp4="};
+  var META = {"iv": "eQJxpjcRupXWd3Qo", "ct": "fN7iLXaWE+V8A7RtvrKOT/rjRZuyK+5ZEtT8Uk3h5DBw9OsejiUyBuBVEeR+z2k="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";
@@ -128,7 +128,7 @@
     //     scroll 滚 / back 后退 / look 再看一眼)、对刚交的那一份里第几个元素、填什么字。
     //   - 「先告诉用户、他同意了才动」不在这里把关,在本机(features/web_act.py:程序在 Telegram 里问,
     //     他点了同意才把这一步发过来)。这里守的是不管本机发来什么都不做的几样,写死在下面:
-    //       x.com / twitter.com 上不操作(NO_OPERATE),停在人机验证页时不操作,只交页面;
+    //       那一家不让自动化操作的网站上不操作(NO_OPERATE,名字不写在这里,见下面那段),停在人机验证页时不操作,只交页面;
     //       密码框、验证码、卡号这类输入框不填,里面的值也不读(mayFill);上传文件的按钮不点(mayPress);
     //       只动刚交的那一份里列出的元素(本机给的是序号,不是选择器);
     //       一趟最多几步、最多开多久、两步之间至少隔多久、一次最多填多少字(SESSION_CAP)。
@@ -172,7 +172,7 @@
     //   - 读不到(脚本和页面不在同一个环境里时元素上看不到那个属性)只是没有这份数据,别的照常。
     //
     // 版本 7 加了两样(用户 2026-11-23 要的:帖子里的外链和视频要读得到):
-    //   - 跨域名接着做。带标记打开的网址跳去了别的域名时(t.co 短链跳到新闻网站就是这样),原先靠
+    //   - 跨域名接着做。带标记打开的网址跳去了别的域名时(短链跳到新闻网站就是这样),原先靠
     //     sessionStorage 续不上,这一趟就断了。现在把这一趟另记在 Tampermonkey 给这个标签页的存储里
     //     (GM_saveTab,只跟着这一个标签页,页面上的脚本读不到),到了新域名接着做。所以没有标记的页面
     //     现在会先问一句「这个标签页有没有留着一趟」,没有就返回,别的什么都不做。
@@ -1140,8 +1140,14 @@
         fill: 500, // 一次最多填这么多字
         failures: 3, // 连着这么多次连不上本机就收掉
       };
-      // 这些网站上不操作,只交页面。X:账号被封过(2026-11-23),上面的按钮一律不碰
-      const NO_OPERATE = /(^|\.)(x|twitter)\.com$/i;
+      // 这些网站上不操作,只交页面。其中一家:账号被封过(2026-11-23),上面的按钮一律不碰。
+      // 名字用字符码拼,不直接写出来:这段正文是明文放在公开仓库里的(见 core/dusk.py 开头)。别改成字面量。
+      const NO_OPERATE = new RegExp(
+        "(^|\\.)(" +
+          String.fromCharCode(120) + "|" + String.fromCharCode(116, 119, 105, 116, 116, 101, 114) +
+          ")\\.com$",
+        "i"
+      );
       // 这些输入框不填,里面现有的值也不读
       const NO_FILL_TYPE =
         /^(password|file|hidden|submit|button|image|reset|checkbox|radio|range|color)$/i;

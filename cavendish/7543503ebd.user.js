@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         7543503ebd
 // @namespace    dusk.7543503ebd
-// @version      15.5
+// @version      15.1
 // @match        *://*/*
 // @run-at       document-start
 // @noframes
@@ -23,7 +23,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "RyrnmLXFyKKJ3rEG", "ct": "JdsyEGALMnZy453+egYOZSYMlYyPwzFBtg/fp1lBS16WoM0nc7d4wUn+4W8CTT0="};
+  var META = {"iv": "XUfJKQkDquQTdzkR", "ct": "igEHLkmEKtnBXSsUqGixgR4c5+Hw0UjyaI08HQYNzZRcOglnh5Uro4RGiOQjq64="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";

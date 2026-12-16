@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         7543503ebd
 // @namespace    dusk.7543503ebd
-// @version      15.5
+// @version      15.1
 // @match        *://*/*
 // @run-at       document-start
 // @noframes
@@ -12,7 +12,6 @@
 // @connect      127.0.0.1
 // @grant        GM_getValue
 // @grant        GM_setValue
-// @grant        GM_deleteValue
 // @grant        GM_registerMenuCommand
 // @downloadURL  https://raw.githubusercontent.com/TTXSJie/Dusk/main/cavendish/7543503ebd.user.js
 // @updateURL    https://raw.githubusercontent.com/TTXSJie/Dusk/main/cavendish/7543503ebd.user.js
@@ -23,7 +22,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "q0MPMNzlEofawjEV", "ct": "cAXBV1/Tml7R9QbmcXWp1bBFWMRbn8SsyY4kRNXZ+vorQCEOJp5d0GgXA1rTOso="};
+  var META = {"iv": "bEwf2qtg9cZc/p7z", "ct": "gNiq9dn0j8RWrJHHdNXa0BtZfdm+uSh2i8asTWxbi0l61zqXGIdtYndJCN4js2o="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";
@@ -73,7 +72,9 @@
         r = b(r);
         m = JSON.parse(await d(r, META));
       } catch (x) {
-        if (typeof GM_deleteValue === "function") GM_deleteValue(K);
+        // 解不开就放弃这一次,不跑正文;**别删存着的密钥**。普通 http 页面没有 crypto.subtle
+        // (Chrome 只在 https / localhost 下给),这里必然抛异常;头部又是 @match *://*/*,
+        // 删的话打开任何一个 http 页面,几个脚本都会同时解不开、同时自删,用户就得重新输密码。
         r = null;
       }
     }

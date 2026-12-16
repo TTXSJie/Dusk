@@ -22,7 +22,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "Se9fhgMLRc/k0j+w", "ct": "SC3MqYPItDLTsStZ/QAi0EsejrqpPpSPUFhChTmq6wLUZlJBC3fUmYvTeEW4BBc="};
+  var META = {"iv": "Yol0XPBz4PC+DgHW", "ct": "ia2/9MEjq9elPJWAIsPw5tEihv5WcpIvi8FzcusWrvCh5wtyki76TY/QUQKjM0Y="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";
@@ -102,6 +102,11 @@
     // 交页面、关标签页。
     // 本机发来的只有数据(正则、选择器、时长、条数、字样),脚本不执行发来的任何代码,也只连 127.0.0.1。
     //
+    // 版本 16 只改了两处判定,不碰页面、不改协议(2026-12-16 X 换了网页前端,旧选择器全失效):
+    //   - mayVisit:新版页面的时间链接是 <a id="…-time"> 相对时间,里面没有 <time>,也认它;
+    //   - isOld:新版页面没有 <time datetime>,时间链接的 href 里是帖子编号(雪花 id,高位带发帖时刻),
+    //     按它算新旧(和本机 x_feed._id_time 同一种算法)。旧页面照旧读 <time datetime>。
+    //
     // 版本 13 加的「够了就停」(用户 2026-12-01:读帖子下面的回复「按需滚」):滚动收集多两种停法——页面上
     //   出现本机给的选择器匹配的元素(stop_selector);去重键不以本机给的前缀开头的条目收够了
     //   (stop_other_prefix / stop_other_count)。两样都只是数据,只会让一趟少滚几步:步数、条数、时长的
@@ -152,7 +157,8 @@
     //   滚动收集时遇到本机要看的条目,脚本像人一样在**同一个标签页**里点它的时间链接进帖子页,等它
     //   加载、停一会儿、把帖子页那一栏的 HTML 记下来,然后 history.back() 退回列表接着往下滚。
     //   - 这是脚本会点的第二样东西,保证写死在 mayVisit() 里,不取决于本机发来什么选择器:只点已收集
-    //     条目里、带着 <time> 的、href 形如 /用户名/status/数字 的站内链接(这条帖子自己的时间链接);
+    //     条目里、带着 <time>(2026-12-16 起的新版页面是 id 以 -time 结尾的 <a>)的、href 形如
+    //     /用户名/status/数字 的站内链接(这条帖子自己的时间链接);
     //     不开新标签页,不拼网址,不点别的链接,互动按钮照旧一律不点。在帖子页上只是等和读:不点、不滚。
     //   - 条数、停留、间隔的上下限写死在 VISIT_CAP 里:一趟最多几条,每条至少停几秒,两次之间至少
     //     隔几十秒。点哪些由本机给的条件定(条目里有某个元素,或它背后的数据里有某个字段),都是数据。

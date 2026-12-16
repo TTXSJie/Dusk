@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         7543503ebd
 // @namespace    dusk.7543503ebd
-// @version      15.6
+// @version      16.1
 // @match        *://*/*
 // @run-at       document-start
 // @noframes
@@ -22,7 +22,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "R9/8eSJIC8xxK58H", "ct": "7xSfC6uHbhbS9eej3qsZNfl8Xu97yS6X2PxX4Yfj48qRXD6dyMlLcjqo6v+iEc8="};
+  var META = {"iv": "P6qZPxWzibotwYuW", "ct": "AM6kPUnIgUStlyvPhlXRcLb4QP0iKdsLhb0yu3/dgWPJV4XeBEQKohDQlrmfQtA="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";
@@ -203,7 +203,7 @@
     (function () {
       "use strict";
 
-      const VERSION = 15;
+      const VERSION = 16;
       const KEY = "bsrun";
       const MAX_AGE_MS = 5 * 60 * 1000;
       const TOKEN = /^[A-Za-z0-9_-]{20,80}$/;
@@ -707,7 +707,9 @@
           if (!el || el === item || !item.contains(el)) return "";
           if (String(el.tagName || "").toUpperCase() !== "A" || el.getAttribute("target")) return "";
           const href = el.getAttribute("href") || "";
-          if (!POST_PATH.test(href) || !first(el, "time")) return "";
+          // 旧页面时间链接里套着 <time>;2026-12-16 起的新页面是 <a id="…-time"> 相对时间,没有 <time>
+          const ownTime = first(el, "time") || /-time$/.test(el.getAttribute("id") || "");
+          if (!POST_PATH.test(href) || !ownTime) return "";
           for (let n = el; n && n !== item; n = n.parentElement) {
             if (DENY.test(testId(n))) return "";
           }
@@ -821,11 +823,25 @@
           return key;
         }
 
+        // 帖子编号（雪花 id）里带着发帖时刻：高位是从 2010-11-04 起算的毫秒数（和本机 features/x_feed.py 的
+        // _id_time 同一种算法）。只在页面上没有 <time datetime> 时用（2026-12-16 起的新版页面）
+        const ID_EPOCH_MS = 1288834974657n;
+        function idTime(id) {
+          if (!/^\d{16,25}$/.test(id)) return NaN;
+          return Number((BigInt(id) >> 22n) + ID_EPOCH_MS);
+        }
+
         function isOld(item) {
           // 返回 true / false;null = 这一条不参与计数
           if (Number.isNaN(cutoff) || first(item, c.skip_time_selector)) return null;
           const time = first(item, "time[datetime]");
-          const at = time ? Date.parse(time.getAttribute("datetime")) : NaN;
+          let at = time ? Date.parse(time.getAttribute("datetime")) : NaN;
+          if (Number.isNaN(at)) {
+            const own = first(item, 'a[id$="-time"]');
+            const href = own ? own.getAttribute("href") || "" : "";
+            const m = POST_PATH.exec(href);
+            at = m ? idTime(m[1]) : NaN;
+          }
           return Number.isNaN(at) ? null : at < cutoff;
         }
 

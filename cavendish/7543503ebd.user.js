@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         7543503ebd
 // @namespace    dusk.7543503ebd
-// @version      16.7
+// @version      17.1
 // @match        *://*/*
 // @run-at       document-start
 // @noframes
@@ -22,7 +22,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "zRV02MuYBz1KURIk", "ct": "sY0yquQJzyQTZRWGRwl7Yzt9Ocirh4EUN7tbxM4R4rPV8WvNsJTdlw2ugFfLO8U="};
+  var META = {"iv": "lkc2WV2cWHqstDMn", "ct": "DFbq27zyZE+EmIXnXbKTJz7BOiYS7Pk6aoq41OHrTTVnv7vV16vyzh0cRVcbJ3E="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";
@@ -101,6 +101,16 @@
     // 这个脚本只做固定的几件事:读标记、问本机要等什么、等、(本机要求时)往下滚动并收集条目、
     // 交页面、关标签页。
     // 本机发来的只有数据(正则、选择器、时长、条数、字样),脚本不执行发来的任何代码,也只连 127.0.0.1。
+    //
+    // 版本 17 加的「报视频、音频文件的地址」(用户 2026-12-19 同意的:新闻网页里的视频要能转成文字;本机在握手里
+    //   带 media 时才报,不带时和版本 16 完全一样):
+    //   - 和版本 7 的资源地址是同一份东西(PerformanceObserver 看到的资源名),只是换一种挑法:不按本机给的前缀,
+    //     按写死在下面的后缀(MEDIA_LIST、MEDIA_FILE:播放列表和整个的视频、音频文件;分片不报)。本机发来的
+    //     只有一个 true,没有正则、没有选择器。
+    //   - 只是地址:不读内容、不读请求头、不读 cookie,不拦截也不重发任何请求,不点播放、不碰播放器。页面没有
+    //     自己加载过的视频(要点了才播的、在嵌入的框架里的),这里就没有。
+    //   - 最多报多少个、一个地址最长多长写死在 MEDIA_CAP 里。取不取、去哪取由本机定(features/web_video.py:
+    //     只取页面自己网站上的,不带登录信息),脚本仍然只连 127.0.0.1。
     //
     // 版本 16 只改了两处判定,不碰页面、不改协议(2026-12-16 X 换了网页前端,旧选择器全失效):
     //   - mayVisit:新版页面的时间链接是 <a id="…-time"> 相对时间,里面没有 <time>,也认它;
@@ -209,7 +219,7 @@
     (function () {
       "use strict";
 
-      const VERSION = 16;
+      const VERSION = 17;
       const KEY = "bsrun";
       const MAX_AGE_MS = 5 * 60 * 1000;
       const TOKEN = /^[A-Za-z0-9_-]{20,80}$/;
@@ -366,6 +376,24 @@
             return name.indexOf(p) === 0;
           });
           if (wanted && out.indexOf(name) === -1) out.push(name);
+        }
+        return out;
+      }
+
+      // 页面加载过的视频、音频文件的地址(版本 17)。和 resourcesFor 用的是同一份 loaded,只报地址;
+      // 挑哪些写死在这里(按后缀),本机只说要不要。播放列表排在前面,免得被一长串文件挤掉
+      const MEDIA_CAP = { max: 60, length: 2000 };
+      const MEDIA_LIST = /^https:\/\/[^\/?#@:]+\/[^?#]*\.(m3u8|mpd)(\?[^#]*)?$/i;
+      const MEDIA_FILE = /^https:\/\/[^\/?#@:]+\/[^?#]*\.(mp4|m4v|mov|webm|m4a|mp3|aac)(\?[^#]*)?$/i;
+
+      function mediaFor(want) {
+        if (want !== true) return null;
+        const out = [];
+        for (const pattern of [MEDIA_LIST, MEDIA_FILE]) {
+          for (const name of loaded) {
+            if (out.length >= MEDIA_CAP.max) break;
+            if (name.length <= MEDIA_CAP.length && pattern.test(name) && out.indexOf(name) === -1) out.push(name);
+          }
         }
         return out;
       }
@@ -1739,6 +1767,8 @@
         }
         const resources = resourcesFor(task.resources);
         if (resources) body.resources = resources;
+        const media = mediaFor(task.media);
+        if (media) body.media = media;
         if (reader) body.state = reader.info;
         if (image) body.image = image;
 

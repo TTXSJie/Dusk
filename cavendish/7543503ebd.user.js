@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         7543503ebd
 // @namespace    dusk.7543503ebd
-// @version      17.8
+// @version      18.1
 // @match        *://*/*
 // @run-at       document-start
 // @noframes
@@ -22,7 +22,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "ZfWCfojaP2erIkb3", "ct": "swwcpW5b/Sf2jdiWSYNpuctfVcZmm9/n2bt0EdwxA1ZFFuFu71P6y2el0T0CEQw="};
+  var META = {"iv": "pf6/r43J0vEbGT0Z", "ct": "hO73XwYElHEEPKWqQ9is6IIuXhEwZw9SgIEDpsN3/d9OyhOYx+bb+6VDpXwshm0="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";
@@ -219,7 +219,7 @@
     (function () {
       "use strict";
 
-      const VERSION = 17;
+      const VERSION = 18;
       const KEY = "bsrun";
       const MAX_AGE_MS = 5 * 60 * 1000;
       const TOKEN = /^[A-Za-z0-9_-]{20,80}$/;
@@ -1397,26 +1397,73 @@
           return NO_OPERATE.test(String(location.hostname || "")) || onCheckPage();
         }
 
+        // 同源的子页面(iframe / frame)里的内容也读:Epic 的下单弹窗有一部分画在同源 iframe 里
+        // (用户 2026-12-27:下单后提示「设备不受支持」,要点弹窗里的「继续」)。
+        // 跨源的取不到 contentDocument,跳过;最多往下 2 层,防环。
+        function sameOriginDocs(root) {
+          const out = [root];
+          const seen = new Set([root]);
+          const walk = (doc, depth) => {
+            if (depth > 2) return;
+            let frames = [];
+            try {
+              frames = Array.from(doc.querySelectorAll("iframe, frame"));
+            } catch (e) {
+              return;
+            }
+            for (const f of frames) {
+              let inner = null;
+              try {
+                inner = f.contentDocument || (f.contentWindow && f.contentWindow.document) || null;
+              } catch (e) {
+                inner = null;
+              }
+              if (!inner || seen.has(inner)) continue;
+              seen.add(inner);
+              out.push(inner);
+              walk(inner, depth + 1);
+            }
+          };
+          walk(root, 0);
+          return out;
+        }
+
         function snapshot() {
           els = [];
           const rows = [];
           let more = false;
+          const docs = sameOriginDocs(document);
           if (!readOnly()) {
-            for (const el of all(document, OPERABLE)) {
-              if (!shown(el)) continue;
-              if (rows.length >= SESSION_CAP.elements) {
-                more = true;
-                break;
+            for (const doc of docs) {
+              for (const el of all(doc, OPERABLE)) {
+                if (!shown(el)) continue;
+                if (rows.length >= SESSION_CAP.elements) {
+                  more = true;
+                  break;
+                }
+                els.push(el);
+                rows.push(describe(el, rows.length));
               }
-              els.push(el);
-              rows.push(describe(el, rows.length));
+              if (more) break;
             }
           }
           snaps += 1;
           sid = String(Date.now()) + "-" + snaps;
           let text = "";
           try {
-            text = String(document.body.innerText || document.body.textContent || "");
+            text = docs
+              .map(function (doc) {
+                try {
+                  const b = doc.body;
+                  return b ? String(b.innerText || b.textContent || "") : "";
+                } catch (e) {
+                  return "";
+                }
+              })
+              .filter(function (part) {
+                return part;
+              })
+              .join("\n");
           } catch (e) {}
           const snap = {
             sid: sid,

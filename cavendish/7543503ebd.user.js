@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         7543503ebd
 // @namespace    dusk.7543503ebd
-// @version      18.9
+// @version      19.1
 // @match        *://*/*
 // @run-at       document-start
 // @noframes
@@ -22,7 +22,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "dciVIlzDr/reFcwM", "ct": "9mUiqbM3IJCZN/o1KyG1A2XRr4PKjWkOfdr1M8R58GrAJZGjF2f4KH4VadwdIWI="};
+  var META = {"iv": "h0lvwaUCsnYLooUQ", "ct": "PARkclw939SET0eJFClab82E1p0CvLkJP0BqnXaDxy7+CrYBFVNEoLvYwzF2nho="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";
@@ -101,6 +101,13 @@
     // 这个脚本只做固定的几件事:读标记、问本机要等什么、等、(本机要求时)往下滚动并收集条目、
     // 交页面、关标签页。
     // 本机发来的只有数据(正则、选择器、时长、条数、字样),脚本不执行发来的任何代码,也只连 127.0.0.1。
+    //
+    // 版本 19 只改了一处判定(2026-12-29:新闻助手读 investing.com 转载的路透 Factbox,存档里是 Cloudflare
+    //   验证页、文字写着「验证成功。正在等待响应」,却按正常页交回、没读到全文):
+    //   - 验证页优先于「就绪」:只要标题还是验证页(check_titles),就算等待条件已经满足(像 read_webpage
+    //     那样只看 body 在不在),也不算就绪,接着等它过去;总上限照旧是 check_timeout_ms,过了还没过去
+    //     就交回(ready 为 false,由本机按「验证页」放弃)。和版本 4 一样只是等:不点、不填、不改页面。
+    //   - 等待、收集、点击那些规矩都没变;协议也没变。
     //
     // 版本 17 加的「报视频、音频文件的地址」(用户 2026-12-19 同意的:新闻网页里的视频要能转成文字;本机在握手里
     //   带 media 时才报,不带时和版本 16 完全一样):
@@ -219,7 +226,7 @@
     (function () {
       "use strict";
 
-      const VERSION = 18;
+      const VERSION = 19;
       const KEY = "bsrun";
       const MAX_AGE_MS = 5 * 60 * 1000;
       const TOKEN = /^[A-Za-z0-9_-]{20,80}$/;
@@ -1772,13 +1779,16 @@
         let ready = false;
         let base = started; // 正常等待从这里算起;停在验证页时不断往后挪
         for (;;) {
-          if (isReady(wait, regex)) {
+          const now = Date.now();
+          const onCheck = onCheckPage();
+          // 版本 19:验证页优先于「就绪」。有的等待条件(比如只看 body 在不在)验证页自己就满足,
+          // 先前会当场当成读好了、把验证页交回去;现在只要标题还是验证页就不算就绪,接着等它过去。
+          if (!onCheck && isReady(wait, regex)) {
             ready = true;
             break;
           }
-          const now = Date.now();
           if (now - started >= hardTimeout) break;
-          if (onCheckPage()) base = now;
+          if (onCheck) base = now;
           else if (now - base >= timeout) break;
           await sleep(400);
         }

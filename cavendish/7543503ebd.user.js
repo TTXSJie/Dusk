@@ -22,7 +22,7 @@
   "use strict";
   var g = typeof globalThis !== "undefined" ? globalThis : window;
   // 真实网址:解密后逐条比对当前页;没解锁时不弹窗,只留一个「解锁」菜单命令
-  var META = {"iv": "rDYz//VfYbSRmHTo", "ct": "LYzb48tXi+QZn43GhXjP4ps9dBGsZBeabZ1LeA83psXS76rqCkiWKAkwUtaFPmI="};
+  var META = {"iv": "jbKXR1ePTIWgz5bw", "ct": "KMs4qDy7ajF1+9s39kyI5VDjFdEENomGMWcFvcqdXFfKsqbljBcvAuKYoUKl0wg="};
   var SALT = "eTSdr31KYWD2cPZ4v8TaUA==";
   var ITER = 200000;
   var K = "k";
